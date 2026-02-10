@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8007:8000"
+    volumes:
+      - downloads:/app/downloads
+
+volumes:
+  downloads:

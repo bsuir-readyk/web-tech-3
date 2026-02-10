@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Task 6 — Web App{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            line-height: 1.6;
+        }
+        .navbar {
+            background: #16213e;
+            color: #fff;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .navbar h1 { font-size: 1.3rem; font-weight: 600; }
+        .navbar a { color: #e2e8f0; text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; }
+        .navbar a:hover { color: #fff; text-decoration: underline; }
+        .navbar .user-info { display: flex; align-items: center; gap: 1rem; }
+        .navbar .user-badge {
+            background: #0f3460;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        .container {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #16213e;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.45rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: #0f3460; color: #fff; }
+        .btn-danger { background: #c0392b; color: #fff; }
+        .btn-success { background: #27ae60; color: #fff; }
+        .btn-secondary { background: #7f8c8d; color: #fff; }
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+
+        input[type="text"], input[type="password"], input[type="file"] {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+        }
+        input[type="file"] { padding: 0.4rem; }
+        label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .checkbox-row input[type="checkbox"] { width: auto; margin: 0; }
+        .checkbox-row label { margin: 0; font-weight: 400; }
+
+        .alert {
+            padding: 0.7rem 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .alert-error { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th { background: #f7f9fc; font-weight: 600; color: #16213e; }
+        tr:hover { background: #f7f9fc; }
+        .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+        .preview-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .preview-modal.active { display: flex; }
+        .preview-content {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow: auto;
+            position: relative;
+            min-width: 300px;
+        }
+        .preview-content img { max-width: 100%; height: auto; }
+        .preview-content pre {
+            background: #f4f4f4;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.85rem;
+        }
+        .preview-close {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.8rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+        }
+        .preview-close:hover { color: #000; }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Task 6 &mdash; Web Application</h1>
+        <div class="user-info">
+            {% if username %}
+                <span class="user-badge">{{ username }}</span>
+                <a href="/logout">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">
+        {% if message %}
+            <div class="alert {% if message_type == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <div class="preview-modal" id="previewModal">
+        <div class="preview-content">
+            <button class="preview-close" onclick="closePreview()">&times;</button>
+            <div id="previewBody"></div>
+        </div>
+    </div>
+
+    <script>
+        function closePreview() {
+            document.getElementById('previewModal').classList.remove('active');
+            document.getElementById('previewBody').innerHTML = '';
+        }
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) closePreview();
+        });
+
+        async function showPreview(filename) {
+            const resp = await fetch('/preview/' + encodeURIComponent(filename));
+            const data = await resp.json();
+            const body = document.getElementById('previewBody');
+            if (data.type === 'image') {
+                body.innerHTML = '<h3>' + data.filename + '</h3><img src="' + data.url + '" alt="preview">';
+            } else if (data.type === 'text') {
+                body.innerHTML = '<h3>' + data.filename + '</h3><pre>' + escapeHtml(data.content) + '</pre>';
+            } else {
+                body.innerHTML = '<p>Preview not available for this file type.</p>';
+            }
+            document.getElementById('previewModal').classList.add('active');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function confirmDelete(filename) {
+            if (confirm('Delete "' + filename + '"?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/delete/' + encodeURIComponent(filename);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
